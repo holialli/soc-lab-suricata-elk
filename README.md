@@ -39,7 +39,7 @@ Kali (attacker) ──▶ IDS VM (Suricata) ──▶ Metasploitable (victim)
 
 ## Running it yourself
 
-1. Copy the rules onto the IDS box and change `192.168.154.20` to your victim's IP:
+1. Copy the rules onto the IDS box. They target `$HOME_NET`, so make sure your victim's network is in `HOME_NET` in `suricata.yaml`:
    ```bash
    sudo cp rules/custom.rules /var/lib/suricata/rules/custom.rules
    ```
@@ -63,13 +63,15 @@ Kali (attacker) ──▶ IDS VM (Suricata) ──▶ Metasploitable (victim)
 
 The full write-up with every attack I ran and what fired is in [`docs/IDS_Project_Report.docx`](docs/IDS_Project_Report.docx).
 
-Looking back at the SSH brute-force rule, it counts packets rather than connection attempts, so it also fires on a single normal login. I wrote up why and how to fix it: [My Suricata SSH brute-force rule worked for the wrong reason](https://holialli.github.io/writing/suricata-ssh-brute-force/).
+The SSH brute-force rule first counted packets instead of connection attempts, so it also fired on a single normal login. I wrote up why: [My Suricata SSH brute-force rule worked for the wrong reason](https://holialli.github.io/writing/suricata-ssh-brute-force/). The SSH and RDP rules now count new connections.
+
+## Testing
+
+[`tests/replay.py`](tests/replay.py) builds small captures (attack and normal traffic), replays them through Suricata and checks which rules fire. It runs on every push.
 
 ## Things I'd change
 
 These rules were written to learn, not to run in production. If I did it again:
 
-- Use SIDs in the 1,000,000 range. 2,000,000+ belongs to Emerging Threats and can clash if you load ET Open next to these.
 - Some rules are very noisy on purpose. "HTTP GET Scan" fires on every GET, and the phishing rule fires on any URI with `login` in it.
-- Replace the IP hardcoded in every rule with `$HOME_NET` variables.
 - Most of the content matches are easy to evade (e.g. `' OR 1=1 --`). Real coverage would come from ET Open plus a few targeted local rules.

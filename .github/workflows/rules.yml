@@ -1,0 +1,22 @@
+name: rules
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Suricata and scapy
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq suricata python3-scapy
+      - name: Rules load without errors
+        run: sudo suricata -T --init-errors-fatal -c /etc/suricata/suricata.yaml -S rules/custom.rules
+      - name: Replay attack and normal traffic
+        run: sudo /usr/bin/python3 tests/replay.py
