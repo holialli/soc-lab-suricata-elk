@@ -44,7 +44,7 @@ def http(request):
 
 
 def post(length):
-    return http(f"POST /upload HTTP/1.1\\r\\nHost: v\\r\\nContent-Length: {length}\\r\\n\\r\\n" + "x" * min(length, 1000))
+    return http(f"POST /upload HTTP/1.1\r\nHost: v\r\nContent-Length: {length}\r\n\r\n" + "x" * min(length, 1000))
 
 
 def alerts(packets):
@@ -62,8 +62,8 @@ def alerts(packets):
 
 CASES = [
     # name, traffic, rule id, should it fire
-    ("ordinary URL stays quiet", http("GET /index.php?page=home HTTP/1.1\\r\\nHost: v\\r\\n\\r\\n"), 1000004, False),
-    (";id in URL alerts", http("GET /ping.php?host=127.0.0.1;id HTTP/1.1\\r\\nHost: v\\r\\n\\r\\n"), 1000004, True),
+    ("ordinary URL stays quiet", http("GET /index.php?page=home HTTP/1.1\r\nHost: v\r\n\r\n"), 1000004, False),
+    (";id in URL alerts", http("GET /ping.php?host=127.0.0.1;id HTTP/1.1\r\nHost: v\r\n\r\n"), 1000004, True),
     ("small POST stays quiet", post(12), 1000017, False),
     ("500 KB POST alerts", post(500000), 1000017, True),
     ("one SSH login stays quiet", connection(40000, 22, [b"x" * 80] * 20), 1000008, False),
