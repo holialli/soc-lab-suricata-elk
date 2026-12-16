@@ -14,7 +14,7 @@ alert tcp any any -> $HOME_NET any (msg:"Nmap Scan Detected"; flags:S; threshold
 alert http any any -> $HOME_NET any (msg:"HTTP GET Scan to Victim"; flow:to_server; http.method; content:"GET"; classtype:web-application-attack; sid:1000003; rev:1;)
 
 # ====== 2. Exploitation ======
-alert http any any -> $HOME_NET any (msg:"Command Injection Attempt"; flow:to_server; http.uri; content:";id"; nocase; classtype:web-application-attack; sid:1000004; rev:1;)
+alert http any any -> $HOME_NET any (msg:"Command Injection Attempt"; flow:to_server; http.uri; content:"|3B|id"; nocase; classtype:web-application-attack; sid:1000004; rev:2;)
 alert http any any -> $HOME_NET any (msg:"SQL Injection Attempt"; flow:to_server; http.uri; content:"' OR 1=1 --"; nocase; classtype:web-application-attack; sid:1000005; rev:1;)
 alert http any any -> $HOME_NET any (msg:"XSS Attempt Detected"; flow:to_server; http.uri; content:"<script>"; nocase; classtype:web-application-attack; sid:1000006; rev:1;)
 alert tcp any any -> $HOME_NET 445 (msg:"SMBv1 Trans2 Secondary Request (possible EternalBlue)"; flow:to_server,established; content:"|FF|SMB|33|"; offset:4; depth:5; classtype:attempted-admin; sid:1000007; rev:2;)
@@ -35,9 +35,9 @@ alert tcp any any -> $HOME_NET any (msg:"Reverse Shell Pattern Detected"; pcre:"
 alert http any any -> $HOME_NET any (msg:"Ransomware Note Download"; file_data; content:"YOUR FILES HAVE BEEN ENCRYPTED"; nocase; classtype:trojan-activity; sid:1000016; rev:1;)
 
 # ====== 6. Data Exfiltration ======
-alert http any any -> $HOME_NET any (msg:"Large HTTP POST (Exfil)"; flow:to_server,established; http.method; content:"POST"; pcre:"/Content-Length:\s*[0-9]{6,}/iH"; classtype:data-theft; sid:1000017; rev:1;)
+alert http any any -> $HOME_NET any (msg:"Large HTTP POST (Exfil)"; flow:to_server,established; http.method; content:"POST"; http.content_len; pcre:"/^[0-9]{6,}/"; classtype:policy-violation; sid:1000017; rev:2;)
 alert tcp any any -> $HOME_NET any (msg:"Base64 Encoded PowerShell Command"; pcre:"/powershell\.exe.*-EncodedCommand/i"; classtype:bad-unknown; sid:1000018; rev:1;)
-alert tcp any any -> $HOME_NET 443 (msg:"Suspicious Large HTTPS Upload (>10MB)"; flow:to_server,established; stream_size:client,>,10000000; threshold:type limit, track by_src, count 1, seconds 300; classtype:data-theft; sid:1000019; rev:2;)
+alert tcp any any -> $HOME_NET 443 (msg:"Suspicious Large HTTPS Upload (>10MB)"; flow:to_server,established; stream_size:client,>,10000000; threshold:type limit, track by_src, count 1, seconds 300; classtype:policy-violation; sid:1000019; rev:2;)
 
 # ====== 7. Suspicious File Transfers ======
 alert http any any -> $HOME_NET any (msg:"ZIP File Download"; http.uri; content:".zip"; nocase; classtype:misc-activity; sid:1000020; rev:1;)
@@ -46,9 +46,9 @@ alert tcp any any -> $HOME_NET 445 (msg:"Possible Mimikatz SMB Access"; content:
 alert http any any -> $HOME_NET any (msg:"EXE File Download"; http.uri; content:".exe"; nocase; classtype:trojan-activity; sid:1000023; rev:1;)
 
 # ====== 8. Persistence Indicators ======
-alert tcp any any -> $HOME_NET any (msg:"Scheduled Task Creation"; content:"schtasks"; nocase; classtype:system-command; sid:1000024; rev:1;)
-alert tcp any any -> $HOME_NET any (msg:"Registry Modification"; content:"reg add"; nocase; classtype:system-command; sid:1000025; rev:1;)
-alert tcp any any -> $HOME_NET any (msg:"WMI Persistence"; content:"wmic"; nocase; classtype:system-command; sid:1000026; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"Scheduled Task Creation"; content:"schtasks"; nocase; classtype:system-call-detect; sid:1000024; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"Registry Modification"; content:"reg add"; nocase; classtype:system-call-detect; sid:1000025; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"WMI Persistence"; content:"wmic"; nocase; classtype:system-call-detect; sid:1000026; rev:1;)
 
 # ====== 9. Phishing Indicators ======
 alert http any any -> $HOME_NET any (msg:"Phishing Page Detected (Login Keyword)"; http.uri; content:"login"; nocase; classtype:attempted-user; sid:1000027; rev:1;)

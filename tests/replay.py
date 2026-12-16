@@ -39,6 +39,14 @@ def smb(command):
     return len(body).to_bytes(4, "big") + body
 
 
+def http(request):
+    return connection(40000, 80, [request.encode()])
+
+
+def post(length):
+    return http(f"POST /upload HTTP/1.1\\r\\nHost: v\\r\\nContent-Length: {length}\\r\\n\\r\\n" + "x" * min(length, 1000))
+
+
 def alerts(packets):
     with tempfile.TemporaryDirectory() as tmp:
         capture = Path(tmp) / "case.pcap"
@@ -54,6 +62,10 @@ def alerts(packets):
 
 CASES = [
     # name, traffic, rule id, should it fire
+    ("ordinary URL stays quiet", http("GET /index.php?page=home HTTP/1.1\\r\\nHost: v\\r\\n\\r\\n"), 1000004, False),
+    (";id in URL alerts", http("GET /ping.php?host=127.0.0.1;id HTTP/1.1\\r\\nHost: v\\r\\n\\r\\n"), 1000004, True),
+    ("small POST stays quiet", post(12), 1000017, False),
+    ("500 KB POST alerts", post(500000), 1000017, True),
     ("one SSH login stays quiet", connection(40000, 22, [b"x" * 80] * 20), 1000008, False),
     ("six SSH connections alert", [p for i in range(6) for p in connection(40000 + i, 22)], 1000008, True),
     ("one RDP session stays quiet", connection(40000, 3389, [b"x" * 80] * 20), 1000009, False),
