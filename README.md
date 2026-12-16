@@ -67,7 +67,7 @@ The SSH brute-force rule first counted packets instead of connection attempts, s
 
 ## Testing
 
-[`tests/replay.py`](tests/replay.py) builds small captures (attack and normal traffic), replays them through Suricata and checks which rules fire. It runs on every push. Adding it showed that the command injection and large POST rules had errors and had never loaded; both are fixed.
+[`tests/replay.py`](tests/replay.py) builds small captures (attack and normal traffic), replays them through Suricata and checks which rules fire. It runs on every push. Adding it showed that four of the original rules (command injection, EternalBlue, large POST and large HTTPS upload) had syntax errors and had never loaded. All four are fixed.
 
 ## Things I'd change
 
